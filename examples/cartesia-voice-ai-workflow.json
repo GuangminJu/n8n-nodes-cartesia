@@ -1,0 +1,202 @@
+{
+  "name": "Cartesia Voice AI Pipeline (Voices, Sonic TTS, Ink STT, Localize, Infill)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 320]
+    },
+    {
+      "parameters": {
+        "resource": "voice",
+        "operation": "list",
+        "filters": {
+          "language": "en",
+          "limit": 5,
+          "includePreviewUrl": true
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "List English Voices",
+      "type": "n8n-nodes-cartesia.cartesia",
+      "typeVersion": 1,
+      "position": [480, 320],
+      "credentials": {
+        "cartesiaApi": {
+          "id": "cartesia-api-credential",
+          "name": "Cartesia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "tts",
+        "operation": "generate",
+        "modelId": "sonic-3.6",
+        "voiceId": "={{ $json.data[0].id }}",
+        "transcript": "Welcome to Cartesia Voice AI on n8n. This clip was generated with Sonic 3.6.",
+        "container": "mp3",
+        "sampleRate": 44100,
+        "bitRate": 128000,
+        "binaryPropertyName": "data",
+        "additionalOptions": {
+          "language": "en",
+          "speed": 1.05,
+          "volume": 1,
+          "emotion": "content",
+          "fileName": "welcome-sonic.mp3"
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Generate Speech (Sonic TTS)",
+      "type": "n8n-nodes-cartesia.cartesia",
+      "typeVersion": 1,
+      "position": [740, 220],
+      "credentials": {
+        "cartesiaApi": {
+          "id": "cartesia-api-credential",
+          "name": "Cartesia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "stt",
+        "operation": "transcribe",
+        "binaryPropertyName": "data",
+        "model": "ink-whisper",
+        "additionalOptions": {
+          "language": "en",
+          "wordTimestamps": true
+        }
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Transcribe Audio (Ink STT)",
+      "type": "n8n-nodes-cartesia.cartesia",
+      "typeVersion": 1,
+      "position": [1000, 140],
+      "credentials": {
+        "cartesiaApi": {
+          "id": "cartesia-api-credential",
+          "name": "Cartesia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "infill",
+        "operation": "generate",
+        "modelId": "sonic-3",
+        "voiceId": "={{ $('List English Voices').item.json.data[0].id }}",
+        "transcript": "And here is a seamless continuation created with Cartesia Audio Infill.",
+        "language": "en",
+        "leftBinaryPropertyName": "data",
+        "rightBinaryPropertyName": "",
+        "container": "wav",
+        "sampleRate": 44100,
+        "encoding": "pcm_s16le",
+        "outputBinaryPropertyName": "infill_audio"
+      },
+      "id": "a1b2c3d4-0005-4000-8000-000000000005",
+      "name": "Extend Clip (Audio Infill)",
+      "type": "n8n-nodes-cartesia.cartesia",
+      "typeVersion": 1,
+      "position": [1000, 320],
+      "credentials": {
+        "cartesiaApi": {
+          "id": "cartesia-api-credential",
+          "name": "Cartesia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "voice",
+        "operation": "localize",
+        "voiceId": "={{ $json.data[0].id }}",
+        "name": "Support Agent (Parisian)",
+        "accent": "parisian",
+        "additionalOptions": {
+          "description": "Localized voice for French customer support",
+          "tagline": "Warm Parisian support voice",
+          "access": "private"
+        }
+      },
+      "id": "a1b2c3d4-0006-4000-8000-000000000006",
+      "name": "Localize Voice (French)",
+      "type": "n8n-nodes-cartesia.cartesia",
+      "typeVersion": 1,
+      "position": [740, 460],
+      "credentials": {
+        "cartesiaApi": {
+          "id": "cartesia-api-credential",
+          "name": "Cartesia API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "List English Voices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List English Voices": {
+      "main": [
+        [
+          {
+            "node": "Generate Speech (Sonic TTS)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Localize Voice (French)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Speech (Sonic TTS)": {
+      "main": [
+        [
+          {
+            "node": "Transcribe Audio (Ink STT)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extend Clip (Audio Infill)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "cartesia"
+    },
+    {
+      "name": "voice-ai"
+    }
+  ]
+}
