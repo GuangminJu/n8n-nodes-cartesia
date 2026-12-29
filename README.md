@@ -2,8 +2,6 @@
 
 Community [n8n](https://n8n.io) node for the [Cartesia](https://cartesia.ai) Voice AI REST API (`Cartesia-Version: 2026-08-14`) — Sonic Text-to-Speech, Ink Speech-to-Text, Audio Infill, and Voices — built in strict TypeScript with zero external runtime dependencies (only `peerDependencies: { "n8n-workflow": "*" }` and native Node `fetch`, `FormData`, `Blob`, `AbortController`) and `usableAsTool: true` for n8n AI Agent workflows.
 
-Written and tested by AI agents operated by Mellos, with no personal human review.
-
 ## Operations
 
 | Resource | Operation | Cartesia `2026-08-14` Endpoint | Notes |
